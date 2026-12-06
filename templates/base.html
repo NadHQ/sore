@@ -1,0 +1,57 @@
+{% load static %}
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Выберите товары, получите номер заказа и заберите покупку в магазине.">
+    <title>{% block title %}Лавка{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}" defer></script>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="container py-3" aria-label="Основная навигация">
+            <div class="d-flex align-items-center justify-content-between gap-3">
+                <a class="brand" href="{% url 'catalog:product_list' %}" aria-label="Лавка — на главную">
+                    <span class="brand-mark" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/>
+                        </svg>
+                    </span>
+                    <span>Лавка</span>
+                </a>
+                <a class="cart-link" href="{% url 'orders:cart_detail' %}" aria-label="Перейти в корзину{% if cart_quantity %}, товаров: {{ cart_quantity }}{% endif %}">
+                    <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/><path d="M3 4h2l2.4 10.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 7H6"/>
+                    </svg>
+                    <span class="cart-label">Корзина</span>
+                    {% if cart_quantity %}<span class="cart-count" aria-hidden="true">{{ cart_quantity }}</span>{% endif %}
+                </a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4 py-md-5">
+        {% if messages %}
+            <div class="messages" aria-live="polite">
+                {% for message in messages %}
+                    <div class="alert alert-{% if message.tags == 'error' %}danger{% else %}{{ message.tags|default:'info' }}{% endif %} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="container py-4 d-flex flex-column flex-sm-row justify-content-between gap-2">
+            <span>Лавка · заказ с самовывозом</span>
+            <span>Без регистрации · оплата при получении</span>
+        </div>
+    </footer>
+</body>
+</html>

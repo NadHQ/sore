@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+
+{% block title %}Корзина — Лавка{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+    <a class="back-link" href="{% url 'catalog:product_list' %}">← Вернуться к товарам</a>
+    <div class="page-title">
+        <p class="eyebrow">Ваш выбор</p>
+        <h1>Корзина</h1>
+    </div>
+
+    {% if cart.items %}
+        <div class="cart-panel">
+            <div class="table-responsive">
+                <table class="table cart-table align-middle">
+                    <thead>
+                        <tr><th>Товар</th><th>Цена</th><th>Количество</th><th class="text-end">Сумма</th><th><span class="visually-hidden">Удалить</span></th></tr>
+                    </thead>
+                    <tbody>
+                        {% for item in cart.items %}
+                            <tr>
+                                <td><strong>{{ item.product.name }}</strong>{% if item.quantity > item.product.stock %}<span class="stock-warning">Доступно только {{ item.product.stock }} шт.</span>{% endif %}</td>
+                                <td class="text-nowrap">{{ item.product.price|floatformat:2 }} BYN</td>
+                                <td>
+                                    <form class="quantity-update" method="post" action="{% url 'orders:cart_update' item.product.pk %}">
+                                        {% csrf_token %}
+                                        <label class="visually-hidden" for="cart-quantity-{{ item.product.pk }}">Количество товара {{ item.product.name }}</label>
+                                        <input class="form-control" id="cart-quantity-{{ item.product.pk }}" type="number" name="quantity" value="{{ item.quantity }}" min="0" max="999" required>
+                                        <button class="btn btn-sm btn-outline-primary" type="submit">Обновить</button>
+                                    </form>
+                                </td>
+                                <td class="text-end text-nowrap"><strong>{{ item.line_total|floatformat:2 }} BYN</strong></td>
+                                <td class="text-end">
+                                    <form method="post" action="{% url 'orders:cart_remove' item.product.pk %}">
+                                        {% csrf_token %}
+                                        <button class="remove-button" type="submit" aria-label="Удалить {{ item.product.name }}">×</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="cart-total"><span>Итого</span><strong>{{ cart.total|floatformat:2 }} <small>BYN</small></strong></div>
+        </div>
+        <div class="d-flex flex-column flex-sm-row justify-content-between align-items-sm-center gap-3 mt-4">
+            <a class="back-link" href="{% url 'catalog:product_list' %}">Добавить ещё товары</a>
+            <a class="btn btn-primary btn-lg" href="{% url 'orders:checkout' %}">Перейти к подтверждению</a>
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <span class="empty-state-icon" aria-hidden="true">0</span>
+            <h2>Здесь пока пусто</h2>
+            <p>Выберите товары в каталоге — они появятся в корзине.</p>
+            <a class="btn btn-primary" href="{% url 'catalog:product_list' %}">Перейти к товарам</a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

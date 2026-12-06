@@ -1,0 +1,29 @@
+{% extends 'base.html' %}
+
+{% block title %}Заказ № {{ order.number }} — Лавка{% endblock %}
+
+{% block content %}
+<div class="success-page">
+    <div class="success-mark" aria-hidden="true">✓</div>
+    <p class="eyebrow">Заказ принят</p>
+    <h1>Спасибо! Начинаем собирать.</h1>
+    <p class="success-lead">Сохраните номер заказа и назовите его при получении.</p>
+
+    <div class="order-number-card">
+        <span>Номер вашего заказа</span>
+        <strong>{{ order.number }}</strong>
+        <small>{{ order.created_at|date:"d.m.Y, H:i" }} · {{ order.total|floatformat:2 }} BYN</small>
+    </div>
+
+    <div class="pickup-note">
+        <h2>Что дальше?</h2>
+        <ol class="steps-list">
+            <li><span class="step-number">01</span><div><strong>Мы соберём заказ</strong><p>Статус сборки проверять на сайте не нужно.</p></div></li>
+            <li><span class="step-number">02</span><div><strong>Приходите в магазин</strong><p>Назовите продавцу шестизначный номер.</p></div></li>
+            <li><span class="step-number">03</span><div><strong>Проверьте и оплатите</strong><p>Оплата производится при получении.</p></div></li>
+        </ol>
+    </div>
+
+    <a class="btn btn-outline-primary" href="{% url 'catalog:product_list' %}">Вернуться в магазин</a>
+</div>
+{% endblock %}

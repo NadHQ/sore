@@ -1,0 +1,46 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-store}
+      MYSQL_USER: ${MYSQL_USER:-store}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-store}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-root}
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$${MYSQL_ROOT_PASSWORD} --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  web:
+    build: .
+    init: true
+    environment:
+      DJANGO_DEBUG: ${DJANGO_DEBUG:-true}
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-local-development-only}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:-localhost,127.0.0.1}
+      DJANGO_SECURE_SSL_REDIRECT: ${DJANGO_SECURE_SSL_REDIRECT:-false}
+      MYSQL_DATABASE: ${MYSQL_DATABASE:-store}
+      MYSQL_USER: ${MYSQL_USER:-store}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-store}
+      MYSQL_HOST: db
+      MYSQL_PORT: 3306
+      GUNICORN_BIND: 0.0.0.0:8000
+      GUNICORN_RELOAD: ${GUNICORN_RELOAD:-true}
+    volumes:
+      - .:/app
+      - media_files:/app/media
+      - static_files:/app/staticfiles
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  mysql_data:
+  media_files:
+  static_files:

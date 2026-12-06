@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block title %}Подтверждение заказа — Лавка{% endblock %}
+
+{% block content %}
+<div class="page-narrow">
+    <a class="back-link" href="{% url 'orders:cart_detail' %}">← Вернуться в корзину</a>
+    <div class="page-title">
+        <p class="eyebrow">Последний шаг</p>
+        <h1>Проверьте заказ</h1>
+        <p>Если всё верно, подтвердите заказ. Мы покажем номер, который нужно назвать в магазине.</p>
+    </div>
+
+    <div class="row g-4 align-items-start">
+        <div class="col-md-7">
+            <div class="checkout-panel">
+                <h2>Состав заказа</h2>
+                <ul class="order-lines">
+                    {% for item in cart.items %}
+                        <li>
+                            <div><strong>{{ item.product.name }}</strong><span>{{ item.quantity }} × {{ item.product.price|floatformat:2 }} BYN</span></div>
+                            <strong>{{ item.line_total|floatformat:2 }} BYN</strong>
+                        </li>
+                    {% endfor %}
+                </ul>
+                <div class="cart-total"><span>К оплате при получении</span><strong>{{ cart.total|floatformat:2 }} <small>BYN</small></strong></div>
+            </div>
+        </div>
+        <div class="col-md-5">
+            <div class="confirm-panel">
+                <span class="confirm-icon" aria-hidden="true">✓</span>
+                <form method="post" action="{% url 'orders:checkout' %}">
+                    {% csrf_token %}
+                    <button class="btn btn-primary btn-lg w-100" type="submit">Подтвердить заказ</button>
+                </form>
+                <small>После подтверждения товары будут зарезервированы для сборки.</small>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

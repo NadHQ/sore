@@ -1,0 +1,12 @@
+.git
+.gitignore
+.env
+.venv
+__pycache__
+*.pyc
+*.sqlite3
+staticfiles
+media
+.dockerignore
+Dockerfile
+compose.yaml

@@ -1,0 +1,64 @@
+{% extends 'admin/base.html' %}
+{% load i18n %}
+
+{% block title %}Сводка | {{ site_title }}{% endblock %}
+
+{% block branding %}
+    {% include "unfold/helpers/site_branding.html" %}
+{% endblock %}
+
+{% block content %}
+<div class="store-dashboard">
+    <div class="store-dashboard-heading">
+        <div>
+            <h1>Рабочее место магазина</h1>
+            <p>Новые заказы, сборка и остатки товаров.</p>
+        </div>
+        <a class="store-add-product" href="{% url 'admin:catalog_product_add' %}">Добавить товар</a>
+    </div>
+
+    <div class="store-metrics">
+        <a class="store-metric store-metric-new" href="{% url 'admin:orders_order_changelist' %}?status__exact=new">
+            <span>Новые заказы</span><strong>{{ order_counts.new }}</strong><small>Требуют внимания</small>
+        </a>
+        <a class="store-metric store-metric-assembling" href="{% url 'admin:orders_order_changelist' %}?status__exact=assembling">
+            <span>Собираются</span><strong>{{ order_counts.assembling }}</strong><small>Заказы в работе</small>
+        </a>
+        <a class="store-metric store-metric-ready" href="{% url 'admin:orders_order_changelist' %}?status__exact=ready">
+            <span>Готовы к выдаче</span><strong>{{ order_counts.ready }}</strong><small>Ожидают покупателя</small>
+        </a>
+        <a class="store-metric" href="{% url 'admin:catalog_product_changelist' %}?stock_status=low">
+            <span>Заканчиваются</span><strong>{{ product_counts.low_stock }}</strong><small>Осталось 1–5 шт.</small>
+        </a>
+        <a class="store-metric store-metric-out" href="{% url 'admin:catalog_product_changelist' %}?stock_status=out">
+            <span>Нет в наличии</span><strong>{{ product_counts.out_of_stock }}</strong><small>Опубликованные товары</small>
+        </a>
+    </div>
+
+    <section class="store-recent">
+        <div class="store-recent-heading">
+            <div><h2>Последние заказы</h2><p>Быстрый доступ к составу и статусу.</p></div>
+            <a href="{% url 'admin:orders_order_changelist' %}">Все заказы →</a>
+        </div>
+        {% if recent_orders %}
+            <div class="store-recent-table-wrap">
+                <table class="store-recent-table">
+                    <thead><tr><th>Номер</th><th>Создан</th><th>Статус</th><th>Сумма</th></tr></thead>
+                    <tbody>
+                        {% for order in recent_orders %}
+                            <tr>
+                                <td><a href="{% url 'admin:orders_order_change' order.pk %}">№ {{ order.number }}</a></td>
+                                <td>{{ order.created_at|date:"d.m.Y, H:i" }}</td>
+                                <td><span class="store-status store-status-{{ order.status }}">{{ order.get_status_display }}</span></td>
+                                <td>{{ order.total|floatformat:2 }} BYN</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="store-empty">Заказов пока нет. Новый заказ появится здесь автоматически.</div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}
