@@ -1,6 +1,6 @@
 Django==5.2.20
 django-unfold==0.111.0
 gunicorn>=23,<27
-mysqlclient>=2.2,<3
+PyMySQL==1.2.4
 Pillow>=11,<13
 whitenoise>=6.6,<7
