@@ -37,7 +37,6 @@ class OrderAdmin(ModelAdmin):
     readonly_fields = ("number", "status", "total", "created_at", "updated_at")
     fields = ("number", "status", "total", "created_at", "updated_at")
     inlines = (OrderItemInline,)
-    date_hierarchy = "created_at"
     list_per_page = 50
     actions = ("mark_assembling", "mark_ready", "mark_issued", "mark_cancelled")
     actions_row = ("advance_order", "cancel_order_row")
